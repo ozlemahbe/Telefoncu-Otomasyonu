@@ -1,0 +1,415 @@
+#include <iomanip> 
+#include <cstring> 
+#include <stdlib.h>
+#include <conio.h>
+#include <stdio.h> 
+#include <fstream>                  
+#include <iostream>
+#include <clocale> 
+#include <windows.h>
+
+using namespace std;
+
+struct Telefon
+{
+	char telefon_no[10];
+	char marka[10];
+	char model[10];
+	char depolama[100];
+	char ram[100];
+	char ekran_boyutu[10];
+	char renk[10];
+	int fiyat;
+};
+
+Telefon telefon;
+
+void TelefonEkle();
+void TelefonListeleme();
+void TelefonArama();
+void TelefonSil();
+void TelefonDuzenle();
+
+
+int main() {
+
+	setlocale(LC_ALL, "Turkish");
+	char anamenu;
+
+	do
+	{
+		system("cls");
+
+		cout << "##############################################" << endl;
+		cout << "#           ** Seçim Yapınız **              #" << endl;
+		cout << "#                                            #" << endl;
+		cout << "#           1 - Telefon Ekleme                 #" << endl;
+		cout << "#           2 - Telefon Listeleme              #" << endl;
+		cout << "#           3 - Telefon Arama                  #" << endl;
+		cout << "#           4 - Telefon Silme                  #" << endl;
+		cout << "#           5 - Telefon Düzenleme              #" << endl;
+		cout << "#                                            #" << endl;
+		cout << "##############################################" << endl;
+		cout << endl;
+
+		char secim;
+		cin >> secim;
+
+		switch (secim)
+		{
+		case '1':
+		{
+			TelefonEkle();
+			break;
+		}
+		case '2':
+		{
+			TelefonListeleme();
+			break;
+		}
+		case '3':
+		{
+			TelefonArama();
+			break;
+		}
+		case '4':
+		{
+			TelefonSil();
+			break;
+		}
+		case '5':
+		{
+			TelefonDuzenle();
+			break;
+		}
+		}
+
+		cout << "Anamenüye dönmek için: \'a\' tuşuna basın, çıkmak için \'c\' tuşuna basın." << endl;
+		anamenu = getche();
+
+	} while (anamenu == 'a');
+
+
+	return 0;
+}
+
+// ----------------------------------------------------------------- //
+
+void TelefonEkle()
+{
+	setlocale(LC_ALL, "Turkish");
+	ofstream yaz("Telefon.dat", ios::binary | ios::app);
+	char secim;
+	int adet = 0;
+
+	do
+	{
+		cout << "Telefonun Numarasını giriniz" << endl;
+		cin >> telefon.telefon_no;
+		cout << "Telefonun markasını giriniz" << endl;
+		cin >> telefon.marka;
+		cout << "Telefonun modelini  giriniz" << endl;
+		cin >> telefon.model;
+		cout << "Telefonun depolama alanını giriniz" << endl;
+		cin >> telefon.depolama;
+		cout << "Telefonun ramini giriniz" << endl;
+		cin >> telefon.ram;
+		cout << "Telefonun boyutunu giriniz" << endl;
+		cin >> telefon.ekran_boyutu;
+		cout << "Telefonun rengini giriniz" << endl;
+		cin >> telefon.renk;
+		cout << "Telfonum fiyatını giriniz" << endl;
+		cin >> telefon.fiyat;
+
+		cout << endl;
+		yaz.write((char*)&telefon, sizeof(telefon));
+		adet++;
+		cout << "Başka telefon eklemek ister misiniz? (e/h)" << endl;
+		secim = getche();
+		cout << endl;
+	} while (secim == 'e' || secim == 'E');
+
+	cout << adet << " adet Telefon eklendi!" << endl;
+
+	yaz.close();
+
+}
+
+// ----------------------------------------------------------------- //
+
+
+void TelefonListeleme()
+{
+	setlocale(LC_ALL, "Turkish");
+
+	ifstream oku("Telefon.dat", ios::binary | ios::app);
+
+	oku.seekg(0, ios::end);
+	int kayits = oku.tellg() / sizeof(telefon);
+
+	cout << "Toplam Mevcut Telefon Sayısı:" << kayits << endl;
+
+	if (kayits > 0)
+	{
+		for (int i = 0; i < kayits; i++)
+
+		{
+			oku.seekg(i * sizeof(telefon));
+			oku.read((char*)&telefon, sizeof(telefon));
+			cout << "----------------------------------" << endl;
+			cout << i + 1 << ". Telefonun Bilgileri" << endl;
+			cout << "Telefonun Markası: " << telefon.marka << endl;
+			cout << "Telefonun Modeli: " << telefon.model << endl;
+			cout << "Telefonun Depolama: " << telefon.depolama << endl;
+			cout << "Telefonun Rami: " << telefon.ram << endl;
+			cout << "Telefonun Ekran Boyutu: " << telefon.ekran_boyutu << endl;
+			cout << "Telefonun Rengi: " << telefon.renk << endl;
+			cout << "Telefonun Fiyatı: " << telefon.fiyat << endl;
+		}
+	}
+	else
+	{
+		cout << "Kayit Bulunamadi..." << endl;
+	}
+
+	oku.close();
+}
+
+// ----------------------------------------------------------------- //
+
+void TelefonArama()
+{
+	setlocale(LC_ALL, "Turkish");
+	ifstream oku("Telefon.dat", ios::binary | ios::app);
+
+	oku.seekg(0, ios::end);
+
+	int kayits = oku.tellg() / sizeof(telefon);
+
+	cout << "Toplam telefon kayit Sayisi: " << kayits << endl;
+
+	cout << "Aranan telefon noyu giriniz: " << endl;
+	char telefon_no[10];
+	cin >> telefon_no;
+
+	if (kayits > 0)
+	{
+		for (int i = 0; i < kayits; i++)
+		{
+			oku.seekg(i * sizeof(telefon));
+			oku.read((char*)&telefon, sizeof(telefon));
+
+			if (strcmp(telefon.telefon_no, telefon_no) == 0)
+			{
+				cout << "Telefonun Markası: " << telefon.marka << endl;
+				cout << "Telefonun Modeli: " << telefon.model << endl;
+				cout << "Telefonun Depolama: " << telefon.depolama << endl;
+				cout << "Telefonun Rami: " << telefon.ram << endl;
+				cout << "Telefonun Ekran Boyutu: " << telefon.ekran_boyutu << endl;
+				cout << "Telefonun Rengi: " << telefon.renk << endl;
+				cout << "Telefonun Fiyatı: " << telefon.fiyat << endl;
+			}
+		}
+	}
+	else {
+		cout << "Kayit Bulunamadi..." << endl;
+	}
+	oku.close();
+}
+// ----------------------------------------------------------------- //
+
+void TelefonSil()
+{
+	setlocale(LC_ALL, "Turkish");
+
+	char telefonno[100];
+	char secim = ' ';
+	bool var = false;
+
+	ifstream oku("Telefon.dat", ios::binary | ios::app);
+
+	oku.seekg(0, ios::end);
+
+	int kayitsayisi = oku.tellg() / sizeof(telefon);
+
+	cout << "Kaydını Sileceğiniz Telefon Numarasını Giriniz: ";
+	cin >> telefonno;
+
+	for (int i = 0; i < kayitsayisi; i++)
+	{
+		oku.seekg(i * sizeof(telefon));
+		oku.read((char*)&telefon, sizeof(telefon));
+
+		if (strcmp(telefon.telefon_no, telefonno) == 0)
+		{
+			cout << endl;
+			cout << "Telefonun";
+			cout << "Telefonun Markası: " << telefon.marka << endl;
+			cout << "Telefonun Modeli: " << telefon.model << endl;
+			cout << "Telefonun Depolama: " << telefon.depolama << endl;
+			cout << "Telefonun Rami: " << telefon.ram << endl;
+			cout << "Telefonun Ekran Boyutu: " << telefon.ekran_boyutu << endl;
+			cout << "Telefonun Rengi: " << telefon.renk << endl;
+			cout << "Telefonun Fiyatı: " << telefon.fiyat << endl;
+
+			cout << "\n\nSilmek Istediginiz Kayit Bu Mu? [e/h] : ";
+			secim = getche();
+
+			if (secim == 'H' || secim == 'h')
+			{
+				Telefon y_telefon;
+				ofstream y_dosya("Yedek.dat", ios::app | ios::binary);
+
+				strcpy(y_telefon.marka, telefon.marka);
+				strcpy(y_telefon.model, telefon.model);
+				strcpy(y_telefon.depolama, telefon.depolama);
+				strcpy(y_telefon.ram, telefon.ram);
+				strcpy(y_telefon.ekran_boyutu, telefon.ekran_boyutu);
+				strcpy(y_telefon.renk, telefon.renk);
+				telefon.fiyat = y_telefon.fiyat;
+
+				y_dosya.write((char*)&telefon, sizeof(telefon));
+				y_dosya.close();
+			}
+
+			if (secim == 'e' || secim == 'E')
+			{
+				var = true;
+			}
+		}
+
+		else
+		{
+			Telefon y_telefon;
+			ofstream y_dosya("Yedek.dat", ios::app | ios::binary);
+
+			strcpy(y_telefon.marka, telefon.marka);
+			strcpy(y_telefon.model, telefon.model);
+			strcpy(y_telefon.depolama, telefon.depolama);
+			strcpy(y_telefon.ram, telefon.ram);
+			strcpy(y_telefon.ekran_boyutu, telefon.ekran_boyutu);
+			strcpy(y_telefon.renk, telefon.renk);
+			telefon.fiyat = y_telefon.fiyat;
+
+			y_dosya.write((char*)&telefon, sizeof(telefon));
+			y_dosya.close();
+		}
+	}
+	oku.close();
+
+	if (var)
+	{
+		remove("Telefon.dat");
+		rename("Yedek.dat", "Telefon.dat");
+		cout << "\n Kayit Silindi" << endl;
+	}
+
+	else
+	{
+		remove("Yedek.dat");
+		cout << "\n Kayit Bulunamadi" << endl;
+	}
+
+}
+// ----------------------------------------------------------------- //
+
+void TelefonDuzenle()
+{
+	setlocale(LC_ALL, "Turkish");
+	char telefonno[100];
+	char secim = ' ';
+	bool var = false;
+
+	ifstream oku("Telefon.dat", ios::binary | ios::app);
+
+	oku.seekg(0, ios::end);
+
+	int kayitsayisi = oku.tellg() / sizeof(telefon);
+
+	cout << "Kaydını Düzelteceğiniz Numarayı Giriniz: ";
+
+	cin >> telefonno;
+
+	for (int i = 0; i < kayitsayisi; i++)
+	{
+		oku.seekg(i * sizeof(telefon));
+		oku.read((char*)&telefon, sizeof(telefon));
+
+		if (strcmp(telefon.telefon_no, telefonno) == 0)
+		{
+			cout << "Telefonun";
+			cout << "Telefonun Markası: " << telefon.marka << endl;
+			cout << "Telefonun Modeli: " << telefon.model << endl;
+			cout << "Telefonun Depolama: " << telefon.depolama << endl;
+			cout << "Telefonun Rami: " << telefon.ram << endl;
+			cout << "Telefonun Ekran Boyutu: " << telefon.ekran_boyutu << endl;
+			cout << "Telefonun Rengi: " << telefon.renk << endl;
+			cout << "Telefonun Fiyatı: " << telefon.fiyat << endl;
+
+			cout << "\n\nDuzeltmek Istediginiz Kayit Bu Mu? [E/H] : ";
+			secim = getche();
+			if (secim == 'E' || secim == 'e')
+			{
+				var = true;
+				ofstream dosya("Yedek.dat", ios::app | ios::binary);
+
+				cout << "Telefon Numarasını Giriniz" << endl;
+				cin >> telefon.telefon_no;
+
+				cout << "Telefon Markasını Giriniz" << endl;
+				cin >> telefon.marka;
+
+				cout << "Telefon MOdelini Giriniz" << endl;
+				cin >> telefon.model;
+
+				cout << "Telefon Depolama alanını Giriniz" << endl;
+				cin >> telefon.depolama;
+
+				cout << "Telefon Ramini Giriniz" << endl;
+				cin >> telefon.ram;
+
+				cout << "Telefon Ekran Boyutunu Giriniz" << endl;
+				cin >> telefon.ekran_boyutu;
+
+				cout << "Telefon Rengini giriniz" << endl;
+				cin >> telefon.renk;
+
+				cout << "Telefon fiyatını giriniz" << endl;
+				cin >> telefon.fiyat;
+
+				dosya.write((char*)&telefon, sizeof(telefon));
+				dosya.close();
+			}
+			else
+			{
+				Telefon y_telefon;
+				ofstream y_dosya;
+				y_dosya.open("Yedek.dat", ios::app | ios::binary);
+
+				strcpy(y_telefon.marka, telefon.marka);
+				strcpy(y_telefon.model, telefon.model);
+				strcpy(y_telefon.depolama, telefon.depolama);
+				strcpy(y_telefon.ram, telefon.ram);
+				strcpy(y_telefon.ekran_boyutu, telefon.ekran_boyutu);
+				strcpy(y_telefon.renk, telefon.renk);
+				telefon.fiyat = y_telefon.fiyat;
+
+				y_dosya.write((char*)&y_telefon, sizeof(y_telefon));
+				y_dosya.close();
+			}
+		}
+	}
+	oku.close();
+	if (var)
+	{
+		remove("Telefon.dat");
+		rename("Yedek.dat", "Telefon.dat");
+		cout << "\nKayıt Düzeltildi." << endl;
+	}
+	else
+	{
+		remove("Yedek.dat");
+		cout << "\nKayıt Bulunamadı" << endl;
+	}
+
+}
